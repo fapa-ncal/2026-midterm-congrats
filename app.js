@@ -3,6 +3,7 @@ const T = {
   eyebrow:"FAPA 北加州分會・恭賀信工具",
   title:"一起來恭喜你選區的當選人！",
   lede:"<p>想讓美國政治人物更了解、更支持台灣，就從一封溫暖的恭喜信開始吧！輸入 zip code，就能找到你選區 2026 年 11 月選出的國會議員、州參議員、州眾議員和市長，點連結就能用我們的範本寄出恭喜信。</p><div class=\"scope\"><small>本次涵蓋範圍（FAPA 北加州分會）：</small><ul><li>國會：CA-9 至 CA-21</li><li>州參議員：SD-4、SD-10、SD-12、SD-14、SD-16</li><li>州眾議員：AD-9、AD-13 至 AD-33、AD-35</li></ul><small>不在範圍內的朋友，也歡迎自行找到你的議員送出祝福！</small></div>",
+  nameLabel:"你的名字（英文，會自動填進信裡；可不填）", namePh:"例如 Jenny Lin",
   label:"你的 zip code",
   go:"查詢",
   hint:"一個 zip code 可能跨好幾個選區，百分比是該 zip code 住在各選區的人口比例。要確認單一地址，請用<a href=\"https://findyourrep.legislature.ca.gov/\" target=\"_blank\" rel=\"noopener\">加州議會官方查詢</a>。",
@@ -53,6 +54,7 @@ const T = {
   eyebrow:"FAPA Northern California · Congratulation letters",
   title:"Congratulate the winners in your district!",
   lede:"<p>Want American elected officials to understand and support Taiwan more? Start with a warm congratulation letter! Enter your ZIP code to find the U.S. Representative, state senator, Assemblymember, and mayor elected in your district in November 2026, then click to send a letter using our template.</p><div class=\"scope\"><small>Coverage this time (FAPA Northern California):</small><ul><li>Congress: CA-9 to CA-21</li><li>State Senate: SD-4, SD-10, SD-12, SD-14, SD-16</li><li>Assembly: AD-9, AD-13 to AD-33, AD-35</li></ul><small>If you live outside this area, you are welcome to find your own representatives and send them your congratulations too!</small></div>",
+  nameLabel:"Your name (fills into the letter; optional)", namePh:"e.g. Jenny Lin",
   label:"Your ZIP code",
   go:"Look up",
   hint:"A ZIP code can span several districts; percentages show the share of that ZIP code's population in each. To check a single address, use the <a href=\"https://findyourrep.legislature.ca.gov/\" target=\"_blank\" rel=\"noopener\">California Legislature lookup</a>.",
@@ -181,6 +183,7 @@ function applyLang() {
     history.replaceState(null, "", url.href);
   }
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
   document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   if (role && $("#roletext")) $("#roletext").textContent = t(role === "member" ? "roleMember" : "roleFriend");
@@ -200,11 +203,12 @@ async function copyText(text, btn) {
 }
 
 let curCity = "";
+let curName = "";
 const TITLE = { CA: "Representative", SD: "Senator", AD: "Assemblymember", MAYOR: "Mayor" };
 function lastName(n) { return n === "Anamarie Ávila Farías" ? "Ávila Farías" : n.replace(/ (Jr\.|III|II)$/, "").split(" ").pop(); }
 function salutation(kind, r) { return TITLE[kind] + (r.isNew ? "-elect " : " ") + lastName(r.n); }
 function mailSubject() { return curCity ? SUBJECTS[0].replace("[City / Region]", curCity) : SUBJECTS[0]; }
-function mailBody(sal) { const base = role === "friend" ? FRIEND_LETTER : LETTER; let b = sal ? base.replace("[Elected Official]", sal) : base; return curCity ? b.replace("[City]", curCity) : b; }
+function mailBody(sal) { const base = role === "friend" ? FRIEND_LETTER : LETTER; let b = sal ? base.replace("[Elected Official]", sal) : base; if (curName) b = b.split("[Your Name]").join(curName); return curCity ? b.replace("[City]", curCity) : b; }
 const UA = navigator.userAgent || "";
 const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 const IS_MOBILE = IS_IOS || /Android|Mobile/i.test(UA);
@@ -311,6 +315,11 @@ $("#form").addEventListener("submit", (e) => {
   const v = $("#zip").value.trim();
   if (!/^\d{5}$/.test(v)) { current = { error: "bad" }; render(); return; }
   current = { zip: v, example: false }; render();
+});
+let nameTimer = null;
+$("#name").addEventListener("input", (e) => {
+  clearTimeout(nameTimer);
+  nameTimer = setTimeout(() => { curName = e.target.value.trim().replace(/\s+/g, " ").slice(0, 60); if (current) render(); else renderTemplate(); }, 250);
 });
 $("#zip").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 5); });
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {

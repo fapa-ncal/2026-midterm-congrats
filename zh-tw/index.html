@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261218a">
+<link rel="stylesheet" href="styles.css?v=20261218b">
 <!-- Google Analytics: only on the published site, so local previews don't count. -->
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -77,6 +77,10 @@ if (location.hostname === "fapa-ncal.github.io") {
   <p class="rolebar" id="rolebar" hidden><span id="roletext"></span><button type="button" class="linkbtn" id="switchRole" data-i18n="switchRole"></button></p>
 
   <form class="search" id="form" autocomplete="off">
+    <label for="name" data-i18n="nameLabel"></label>
+    <div class="row name-row">
+      <input id="name" type="text" autocomplete="name" maxlength="60" data-i18n-ph="namePh">
+    </div>
     <label for="zip" data-i18n="label"></label>
     <div class="row">
       <input id="zip" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="94086">
@@ -114,10 +118,10 @@ if (location.hostname === "fapa-ncal.github.io") {
 </div>
 
 <script data-goatcounter="https://fapa-ncal.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script src="zip.js?v=20261218a"></script>
-<script src="data.js?v=20261218a"></script>
-<script src="page-meta.js?v=20261218a"></script>
-<script src="app.js?v=20261218a"></script>
+<script src="zip.js?v=20261218b"></script>
+<script src="data.js?v=20261218b"></script>
+<script src="page-meta.js?v=20261218b"></script>
+<script src="app.js?v=20261218b"></script>
 
 </body>
 </html>
